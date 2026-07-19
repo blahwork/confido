@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sehajdeep Kaur — Confido Health</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10242E;
+    --clinic-blue:#0B4F6C;
+    --clinic-blue-deep:#083A50;
+    --sky:#BFE3E8;
+    --sky-soft:#E8F5F6;
+    --paper:#FBF7EF;
+    --paper-edge:#EDE3CC;
+    --coral:#FF6B54;
+    --coral-deep:#E5533C;
+    --white:#FFFFFF;
+    --line:#D8E4E6;
+    --shadow: 0 20px 60px rgba(11,79,108,0.18);
+    --disp: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--body);
+    background:linear-gradient(180deg,var(--clinic-blue-deep) 0%, var(--clinic-blue) 55%, #12688a 100%);
+    color:var(--ink);
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+  .hc-mode body, .high-contrast{ }
+
+  /* ambient pulse line background */
+  .pulse-bg{
+    position:fixed; inset:0; opacity:0.08; pointer-events:none; z-index:0;
+  }
+
+  /* ============ OPENING SCENE ============ */
+  #opening{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    z-index:2;
+    text-align:center;
+    padding:24px;
+  }
+  .hospital-wrap{
+    position:relative;
+    width:min(360px, 80vw);
+    animation: settle 1.4s ease-out;
+  }
+  @keyframes settle{ from{opacity:0; transform:translateY(30px);} to{opacity:1; transform:translateY(0);} }
+
+  .door{
+    transform-origin:left center;
+    animation: doorSwing 2.6s ease-in-out infinite alternate;
+  }
+  @keyframes doorSwing{ from{transform:scaleX(1);} to{transform:scaleX(0.86);} }
+
+  .letter-fly{
+    position:absolute;
+    left:50%;
+    top:58%;
+    width:74px;
+    transform:translate(-50%,-50%) rotate(-6deg);
+    animation: drift 3.2s ease-in-out infinite;
+    cursor:pointer;
+    filter:drop-shadow(0 10px 18px rgba(0,0,0,0.35));
+  }
+  @keyframes drift{
+    0%{ transform:translate(-50%,-50%) rotate(-6deg) translateY(0);}
+    50%{ transform:translate(-50%,-58%) rotate(-3deg) translateY(-6px);}
+    100%{ transform:translate(-50%,-50%) rotate(-6deg) translateY(0);}
+  }
+  .click-cue{
+    margin-top:28px;
+    color:var(--sky);
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    opacity:0.85;
+    animation:blinkCue 1.8s ease-in-out infinite;
+  }
+  @keyframes blinkCue{ 0%,100%{opacity:0.4;} 50%{opacity:0.95;} }
+  .cue-ring{
+    width:14px;height:14px;border:2px solid var(--sky); border-radius:50%;
+    display:inline-block; margin-right:8px; vertical-align:middle;
+    animation:ringPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes ringPulse{ 0%{transform:scale(0.8); opacity:0.4;} 50%{transform:scale(1.2); opacity:1;} 100%{transform:scale(0.8); opacity:0.4;} }
+
+  #opening h1{
+    font-family:var(--disp);
+    color:var(--white);
+    font-weight:600;
+    font-size:clamp(20px,3vw,28px);
+    letter-spacing:-0.01em;
+    margin:34px 0 4px;
+  }
+  #opening p.sub{
+    color:var(--sky);
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:0.06em;
+    margin:0;
+  }
+
+  /* ============ TRANSITION / DASHBOARD ============ */
+  #dashboard{
+    display:none;
+    position:relative;
+    z-index:2;
+    max-width:1040px;
+    margin:0 auto;
+    padding:26px 20px 80px;
+  }
+  #dashboard.show{ display:block; animation:unfold 0.9s cubic-bezier(.2,.8,.2,1); }
+  @keyframes unfold{
+    from{ opacity:0; transform:scale(0.92) translateY(24px);}
+    to{ opacity:1; transform:scale(1) translateY(0);}
+  }
+
+  .record-shell{
+    background:var(--paper);
+    border-radius:18px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--paper-edge);
+    overflow:hidden;
+  }
+
+  .seal-strip{
+    background:var(--clinic-blue-deep);
+    color:var(--sky);
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    padding:9px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .seal-strip .rec-dot{width:7px;height:7px;background:var(--coral); border-radius:50%; display:inline-block; margin-right:8px; animation:ringPulse 1.6s infinite;}
+
+  header.rec-header{
+    padding:30px 32px 22px;
+    border-bottom:1px dashed var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  header.rec-header h1{
+    font-family:var(--disp);
+    font-size:clamp(28px,4vw,40px);
+    margin:0 0 6px;
+    color:var(--clinic-blue-deep);
+    letter-spacing:-0.02em;
+  }
+  header.rec-header .role-tag{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--coral-deep);
+    background:#FFEDE9;
+    padding:5px 10px;
+    border-radius:6px;
+    letter-spacing:0.03em;
+  }
+  header.rec-header .contact{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--clinic-blue);
+    text-align:right;
+    line-height:1.7;
+  }
+  header.rec-header .contact a{color:var(--clinic-blue); text-decoration:none; border-bottom:1px dotted var(--clinic-blue);}
+
+  /* controls: audio + contrast */
+  .util-bar{
+    display:flex; gap:10px; padding:14px 32px 0;
+  }
+  .util-btn{
+    font-family:var(--mono); font-size:11.5px; letter-spacing:0.04em;
+    background:var(--white); border:1px solid var(--line); color:var(--clinic-blue-deep);
+    padding:7px 12px; border-radius:20px; cursor:pointer; display:flex; align-items:center; gap:6px;
+    transition:all 0.2s;
+  }
+  .util-btn:hover{ background:var(--sky-soft); border-color:var(--clinic-blue); }
+  .util-btn.active{ background:var(--clinic-blue); color:var(--white); }
+
+  nav.tabs{
+    display:flex;
+    gap:4px;
+    padding:18px 32px 0;
+    flex-wrap:wrap;
+    border-bottom:1px solid var(--line);
+  }
+  nav.tabs button{
+    font-family:var(--mono);
+    font-size:12.5px;
+    letter-spacing:0.03em;
+    background:none;
+    border:none;
+    padding:10px 14px 14px;
+    color:#7C939B;
+    cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:all 0.2s;
+  }
+  nav.tabs button:hover{ color:var(--clinic-blue-deep); }
+  nav.tabs button.active{
+    color:var(--clinic-blue-deep);
+    border-bottom-color:var(--coral);
+    font-weight:600;
+  }
+
+  section.panel{
+    display:none;
+    padding:30px 32px 40px;
+    animation:panelIn 0.5s ease;
+  }
+  section.panel.active{ display:block; }
+  @keyframes panelIn{ from{opacity:0; transform:translateX(14px);} to{opacity:1; transform:translateX(0);} }
+
+  h2.panel-title{
+    font-family:var(--disp);
+    font-size:22px;
+    color:var(--clinic-blue-deep);
+    margin:0 0 18px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  h2.panel-title .bar{width:4px; height:20px; background:var(--coral); border-radius:2px; display:inline-block;}
+
+  /* ABOUT */
+  .about-grid{ display:flex; gap:26px; flex-wrap:wrap; align-items:center; }
+  .about-text{ flex:1 1 320px; font-size:15px; line-height:1.75; color:#2A3D45; }
+  .about-icons{ display:flex; gap:18px; flex:1 1 240px; justify-content:center; }
+  .about-icon{
+    width:64px;height:64px; border-radius:16px; background:var(--sky-soft);
+    display:flex; align-items:center; justify-content:center;
+    animation:floaty 3.4s ease-in-out infinite;
+    border:1px solid var(--line);
+  }
+  .about-icon:nth-child(2){ animation-delay:0.5s; }
+  .about-icon:nth-child(3){ animation-delay:1s; }
+  @keyframes floaty{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+
+  /* SKILLS - workflow bubbles around hub */
+  .hub-wrap{ position:relative; min-height:420px; display:flex; align-items:center; justify-content:center; }
+  .hub-center{
+    width:110px; height:110px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--clinic-blue), var(--clinic-blue-deep));
+    color:var(--white); display:flex; align-items:center; justify-content:center;
+    font-family:var(--disp); font-size:12px; text-align:center; line-height:1.3; font-weight:600;
+    box-shadow:0 0 0 8px rgba(11,79,108,0.08), 0 10px 30px rgba(11,79,108,0.35);
+    z-index:3; position:relative;
+    animation:hubPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes hubPulse{ 0%,100%{box-shadow:0 0 0 8px rgba(11,79,108,0.08), 0 10px 30px rgba(11,79,108,0.35);} 50%{box-shadow:0 0 0 14px rgba(11,79,108,0.04), 0 10px 30px rgba(11,79,108,0.35);} }
+
+  .bubble{
+    position:absolute;
+    background:var(--white);
+    border:1px solid var(--line);
+    padding:8px 14px;
+    border-radius:20px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--clinic-blue-deep);
+    box-shadow:0 6px 16px rgba(11,79,108,0.12);
+    cursor:default;
+    transition:transform 0.2s, box-shadow 0.2s;
+    white-space:nowrap;
+  }
+  .bubble:hover{ transform:scale(1.08); box-shadow:0 10px 22px rgba(11,79,108,0.22); background:var(--sky-soft); }
+  .hub-svg{ position:absolute; inset:0; width:100%; height:100%; z-index:1; }
+  .hub-svg line{ stroke:var(--sky); stroke-width:1.5; stroke-dasharray:4 4; opacity:0.7; }
+
+  /* TIMELINE */
+  .timeline{ position:relative; padding-left:26px; }
+  .timeline:before{ content:""; position:absolute; left:6px; top:6px; bottom:6px; width:2px; background:linear-gradient(var(--coral), var(--clinic-blue)); }
+  .t-item{ position:relative; margin-bottom:30px; }
+  .t-item:before{
+    content:""; position:absolute; left:-26px; top:4px; width:14px; height:14px; border-radius:50%;
+    background:var(--white); border:3px solid var(--coral);
+  }
+  .t-item h3{ font-family:var(--disp); font-size:16px; margin:0 0 4px; color:var(--clinic-blue-deep); }
+  .t-item .t-meta{ font-family:var(--mono); font-size:11.5px; color:var(--coral-deep); margin-bottom:6px; }
+  .t-item p{ margin:0; font-size:14.5px; line-height:1.65; color:#2A3D45; }
+
+  /* PROJECTS - flip cards */
+  .proj-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:20px; }
+  .flip-card{ perspective:1200px; height:210px; cursor:pointer; }
+  .flip-inner{ position:relative; width:100%; height:100%; transition:transform 0.6s; transform-style:preserve-3d; }
+  .flip-card.flipped .flip-inner{ transform:rotateY(180deg); }
+  .flip-face{
+    position:absolute; inset:0; backface-visibility:hidden;
+    border-radius:14px; padding:18px; border:1px solid var(--line);
+    display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .flip-front{ background:var(--white); box-shadow:0 6px 18px rgba(11,79,108,0.08); }
+  .flip-back{ background:var(--clinic-blue-deep); color:var(--sky-soft); transform:rotateY(180deg); font-size:12.5px; line-height:1.6; overflow-y:auto; }
+  .flip-front .p-icon{ font-size:30px; }
+  .flip-front h3{ font-family:var(--disp); font-size:16px; margin:6px 0 2px; color:var(--clinic-blue-deep); }
+  .flip-front .p-stack{ font-family:var(--mono); font-size:10.5px; color:#7C939B; }
+  .flip-front .p-hint{ font-family:var(--mono); font-size:10.5px; color:var(--coral-deep); margin-top:auto; }
+  .flip-back a{ color:var(--sky); }
+
+  /* ALIGNMENT */
+  .align-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:16px; }
+  .align-card{
+    background:var(--white); border:1px solid var(--line); border-radius:14px; padding:18px;
+    text-align:center; transition:transform 0.25s;
+  }
+  .align-card:hover{ transform:translateY(-5px); }
+  .align-card .a-icon{ font-size:28px; display:block; margin-bottom:10px; }
+  .align-card .a-icon.rocket{ display:inline-block; animation:rocketBob 1.8s ease-in-out infinite; }
+  @keyframes rocketBob{ 0%,100%{ transform:translateY(0) rotate(-8deg);} 50%{ transform:translateY(-6px) rotate(-8deg);} }
+  .align-card h4{ font-family:var(--disp); font-size:14px; margin:0 0 6px; color:var(--clinic-blue-deep); }
+  .align-card p{ font-size:12.5px; color:#5B7079; margin:0; line-height:1.5; }
+
+  /* WHY CONFIDO */
+  .why-list{ list-style:none; padding:0; margin:0 0 26px; display:grid; gap:12px; }
+  .why-list li{
+    background:var(--white); border-left:3px solid var(--coral); border-radius:8px;
+    padding:14px 16px; font-size:14.5px; color:#2A3D45; box-shadow:0 4px 12px rgba(11,79,108,0.06);
+  }
+  .map-wrap{ position:relative; height:180px; display:flex; align-items:center; justify-content:center; }
+  .map-dot{ position:absolute; width:10px; height:10px; border-radius:50%; background:var(--coral); animation:mapPulse 2s ease-in-out infinite; }
+  @keyframes mapPulse{ 0%{ box-shadow:0 0 0 0 rgba(255,107,84,0.5);} 100%{ box-shadow:0 0 0 18px rgba(255,107,84,0);} }
+
+  /* Tooltip */
+  .tt{ position:relative; border-bottom:1px dotted var(--clinic-blue); cursor:help; }
+  .tt .tt-box{
+    display:none; position:absolute; bottom:135%; left:50%; transform:translateX(-50%);
+    background:var(--clinic-blue-deep); color:var(--white); font-family:var(--mono); font-size:11px;
+    padding:8px 10px; border-radius:8px; width:200px; line-height:1.5; z-index:10; box-shadow:0 8px 20px rgba(0,0,0,0.25);
+  }
+  .tt:hover .tt-box{ display:block; }
+
+  /* egg */
+  .egg-trigger{ font-size:11px; font-family:var(--mono); color:#9DB2B9; cursor:pointer; margin-top:20px; display:inline-block; }
+  .egg-box{ display:none; margin-top:12px; background:#FFF7EC; border:1px dashed var(--coral); border-radius:10px; padding:14px; font-size:13px; color:#5B4A2F; }
+  .egg-box.show{ display:block; animation:panelIn 0.4s; }
+
+  footer.rec-footer{
+    padding:20px 32px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+  }
+  .status-pill{ font-family:var(--mono); font-size:11px; color:var(--clinic-blue-deep); background:var(--sky-soft); padding:6px 12px; border-radius:16px; }
+  .close-btn{
+    font-family:var(--mono); font-size:12px; background:var(--clinic-blue-deep); color:var(--white);
+    border:none; padding:9px 16px; border-radius:20px; cursor:pointer;
+  }
+  .close-btn:hover{ background:var(--coral-deep); }
+
+  /* CLOSING */
+  #closing{
+    display:none; position:fixed; inset:0; z-index:20; background:var(--clinic-blue-deep);
+    align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:24px;
+  }
+  #closing.show{ display:flex; animation:panelIn 0.6s; }
+  #closing .fold-letter{ width:90px; animation:floatUp 2.6s ease-in-out infinite; filter:drop-shadow(0 10px 20px rgba(0,0,0,0.4)); }
+  @keyframes floatUp{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-14px);} }
+  #closing h2{ font-family:var(--disp); color:var(--white); font-size:clamp(20px,3vw,28px); margin:26px 0 8px; }
+  #closing p{ color:var(--sky); font-family:var(--mono); font-size:13px; }
+  #closing .reopen{ margin-top:24px; background:none; border:1px solid var(--sky); color:var(--sky); font-family:var(--mono); font-size:12px; padding:9px 16px; border-radius:20px; cursor:pointer; }
+
+  /* high contrast mode */
+  body.hc{ background:#000; }
+  body.hc .record-shell{ background:#000; border-color:#fff; }
+  body.hc *{ color:#fff !important; }
+  body.hc .flip-front, body.hc .bubble, body.hc .align-card, body.hc .why-list li, body.hc .about-icon, body.hc .util-btn{ background:#111 !important; border-color:#fff !important; }
+  body.hc header.rec-header h1{ color:#fff !important; }
+  body.hc h2.panel-title{ color:#fff !important; }
+  body.hc .role-tag{ background:#333 !important; }
+
+  @media (max-width:640px){
+    header.rec-header{ flex-direction:column; align-items:flex-start; }
+    header.rec-header .contact{ text-align:left; }
+    .hub-wrap{ min-height:520px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  @media print{
+    body{ background:#fff !important; }
+    #opening, #closing, .pulse-bg, .util-bar, .egg-trigger, .egg-box, .seal-strip .rec-dot, footer.rec-footer .close-btn{ display:none !important; }
+    #dashboard{ display:block !important; padding:0; }
+    #dashboard.show{ animation:none !important; }
+    .record-shell{ box-shadow:none !important; border:none !important; }
+    nav.tabs{ display:none !important; }
+    section.panel{ display:block !important; page-break-inside:avoid; border-bottom:1px solid #ccc; margin-bottom:14px; animation:none !important; }
+    section.panel:last-of-type{ border-bottom:none; }
+    .flip-card{ height:auto; perspective:none; }
+    .flip-inner{ transform:none !important; position:relative; }
+    .flip-face{ position:relative; backface-visibility:visible; }
+    .flip-back{ display:block; margin-top:8px; background:#f2f6f7 !important; color:#10242E !important; }
+    .flip-front{ box-shadow:none; border:1px solid #ddd; }
+    .hub-wrap{ min-height:auto; display:block; }
+    .hub-svg{ display:none; }
+    .hub-center{ display:none; }
+    .bubble{ position:relative !important; display:inline-block; margin:4px; left:auto !important; top:auto !important; transform:none !important; }
+    .map-wrap{ display:none; }
+    .align-card:hover, .flip-card{ transform:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="pulse-bg" viewBox="0 0 1000 100" preserveAspectRatio="none"><polyline points="0,50 100,50 130,20 160,80 190,50 300,50 330,10 360,90 390,50 1000,50" fill="none" stroke="#fff" stroke-width="2"/></svg>
+
+<!-- OPENING SCENE -->
+<div id="opening">
+  <div class="hospital-wrap">
+    <svg viewBox="0 0 300 240" width="100%">
+      <rect x="30" y="60" width="240" height="160" rx="4" fill="#0F5C7A"/>
+      <rect x="30" y="60" width="240" height="160" rx="4" fill="none" stroke="#BFE3E8" stroke-width="2"/>
+      <rect x="50" y="20" width="200" height="50" rx="4" fill="#0B4F6C" stroke="#BFE3E8" stroke-width="2"/>
+      <rect x="140" y="30" width="20" height="30" fill="#FF6B54"/>
+      <rect x="130" y="40" width="40" height="10" fill="#FF6B54"/>
+      <g fill="#BFE3E8" opacity="0.85">
+        <rect x="50" y="90" width="26" height="26" rx="2"/>
+        <rect x="90" y="90" width="26" height="26" rx="2"/>
+        <rect x="184" y="90" width="26" height="26" rx="2"/>
+        <rect x="224" y="90" width="26" height="26" rx="2"/>
+        <rect x="50" y="130" width="26" height="26" rx="2"/>
+        <rect x="224" y="130" width="26" height="26" rx="2"/>
+      </g>
+      <g class="door">
+        <rect x="130" y="150" width="40" height="70" fill="#083A50" stroke="#BFE3E8" stroke-width="1.5"/>
+      </g>
+    </svg>
+    <img class="letter-fly" id="letterFly" alt="Click to open the confidential letter" title="Click to open"
+      src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70'%3E%3Crect x='2' y='2' width='96' height='66' rx='4' fill='%23FBF7EF' stroke='%230B4F6C' stroke-width='2'/%3E%3Cpath d='M4 6 L50 40 L96 6' fill='none' stroke='%230B4F6C' stroke-width='2'/%3E%3Ccircle cx='50' cy='38' r='11' fill='%23FF6B54'/%3E%3Ctext x='50' y='41' font-size='6' font-family='monospace' fill='white' text-anchor='middle'%3ESEAL%3C/text%3E%3C/svg%3E" />
+  </div>
+  <h1>A confidential file has arrived.</h1>
+  <p class="sub">Addressed to: Confido Health — Hiring Team</p>
+  <div class="click-cue"><span class="cue-ring"></span>Click the letter to open</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="record-shell">
+    <div class="seal-strip"><span><span class="rec-dot"></span>RECORD UNSEALED · CANDIDATE FILE</span><span id="clock">SYNCED</span></div>
+
+    <header class="rec-header">
+      <div>
+        <h1>Sehajdeep Kaur</h1>
+        <span class="role-tag">Applying for: Software Engineer — Confido Health</span>
+      </div>
+      <div class="contact">
+        theskaursidhu@gmail.com<br>
+        GitHub: <a href="https://github.com/s1dhu98" target="_blank">s1dhu98</a><br>
+        Harvard Project for Asian and International Relations (HPAIR) 2026 Delegate
+      </div>
+    </header>
+
+    <div class="util-bar">
+      <button class="util-btn" id="audioBtn">🔊 Narrate resume</button>
+      <button class="util-btn" id="contrastBtn">◐ High contrast</button>
+      <button class="util-btn" id="pdfBtn">⬇ Download as PDF</button>
+    </div>
+
+    <nav class="tabs">
+      <button data-tab="about" class="active">About</button>
+      <button data-tab="skills">Skills</button>
+      <button data-tab="achievements">Achievements</button>
+      <button data-tab="projects">Projects</button>
+      <button data-tab="align">Confido Alignment</button>
+      <button data-tab="why">Why Confido</button>
+    </nav>
+
+    <!-- ABOUT -->
+    <section class="panel active" id="panel-about">
+      <h2 class="panel-title"><span class="bar"></span>About Me</h2>
+      <div class="about-grid">
+        <div class="about-text">
+          B.Tech student (2025–2029) at Polaris School of Technology, scoring 97.6% in matriculation. I build and ship full working products end-to-end — web apps, interactive experiences, and now leading hardware/software integration on a college robotics team. Comfortable moving between frontend, backend, and data tooling, with a habit of actually deploying what I build rather than leaving it half-finished.
+        </div>
+        <div class="about-icons">
+          <div class="about-icon" title="Coding">&lt;/&gt;</div>
+          <div class="about-icon" title="Databases">🗄️</div>
+          <div class="about-icon" title="AI &amp; ML">🧠</div>
+        </div>
+      </div>
+      <span class="egg-trigger" id="eggTrigger">🩺 psst — a joke for the patients?</span>
+      <div class="egg-box" id="eggBox">
+        <strong>ਪੰਜਾਬੀ:</strong> ਡਾਕਟਰ ਨੇ ਮਰੀਜ਼ ਨੂੰ ਕਿਹਾ, "ਤੁਹਾਨੂੰ ਹਾਸੇ ਦੀ ਦਵਾਈ ਦੀ ਲੋੜ ਹੈ।" ਮਰੀਜ਼ ਬੋਲਿਆ, "ਡਾਕਟਰ ਸਾਬ੍, ਮੈਂ ਤਾਂ ਪਹਿਲਾਂ ਹੀ ਹੱਸ ਹੱਸ ਕੇ ਬਿਮਾਰ ਹੋਇਆ ਹਾਂ!" 😄<br>
+        <em>(A little warmth for elderly patients — because good healthcare tech should feel human, not clinical.)</em>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section class="panel" id="panel-skills">
+      <h2 class="panel-title"><span class="bar"></span>Skills — Workflow Map</h2>
+      <div class="hub-wrap" id="hubWrap">
+        <svg class="hub-svg" id="hubSvg"></svg>
+        <div class="hub-center">CORE<br>STACK</div>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section class="panel" id="panel-achievements">
+      <h2 class="panel-title"><span class="bar"></span>Achievements</h2>
+      <div class="timeline">
+        <div class="t-item">
+          <h3>TARMO 5 — Autonomous Racing Car</h3>
+          <div class="t-meta">Robotics Team Lead · College</div>
+          <p>Leading a cross-functional team building an autonomous racing car end-to-end, from hardware architecture to software integration — coordinating sprints, delegating mechanical/software subtasks, and presenting progress to faculty advisors.</p>
+        </div>
+        <div class="t-item">
+          <h3>Team Alence — Tech &amp; AI Workshop, IIM Bangalore</h3>
+          <div class="t-meta">Team Lead</div>
+          <p>Represented college and led team strategy at one of India's premier management institutes.</p>
+        </div>
+        <div class="t-item">
+          <h3>HPAIR Asia Conference (ACONF) 2026</h3>
+          <div class="t-meta">Delegate · VinUniversity, Hanoi, Vietnam</div>
+          <p>Selected as a delegate to the Harvard Project for Asian and International Relations (HPAIR), recognized for exceptional promise and genuine interest in engaging with global leaders and peers on international challenges.</p>
+        </div>
+        <div class="t-item">
+          <h3>Pacific International Model United Nations</h3>
+          <div class="t-meta">Best Delegate</div>
+          <p>Outperformed delegates from universities across Asia-Pacific.</p>
+        </div>
+        <div class="t-item">
+          <h3>International Geopolitical Governance Summit</h3>
+          <div class="t-meta">Winner</div>
+          <p>Recognized for outstanding analysis and diplomacy in a global competitive setting.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="panel" id="panel-projects">
+      <h2 class="panel-title"><span class="bar"></span>Projects</h2>
+      <div class="proj-grid">
+        <div class="flip-card">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="p-icon">💬</div>
+              <div><h3>Mindflow</h3><div class="p-stack">AI/ML Chatbot · Web Dev</div></div>
+              <div class="p-hint">Click for case study →</div>
+            </div>
+            <div class="flip-face flip-back">
+              An emotional-support chatbot — "ChatGPT for emotions" — offering real-life coping techniques for burnout and breakups. Shipped new features, made it fully mobile-responsive, and deployed it live.<br><br>
+              <a href="https://mindflow-indol-two.vercel.app/" target="_blank">View live →</a>
+            </div>
+          </div>
+        </div>
+        <div class="flip-card">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="p-icon">🐉</div>
+              <div><h3>Enchanted Emotions</h3><div class="p-stack">HTML · CSS · JS · WebAudio · SVG</div></div>
+              <div class="p-hint">Click for case study →</div>
+            </div>
+            <div class="flip-face flip-back">
+              A magical-themed emotion-responsive app mapping 10+ moods to creature animations, palettes, and quotes in vanilla JS. Built a repetition-safe quote engine and a WebAudio chime synthesizer, with keyboard navigation, ARIA labels, and focus management — no external libraries.<br><br>
+              <a href="https://s1dhu98.github.io/Enchanted_Emotions/" target="_blank">View live →</a>
+            </div>
+          </div>
+        </div>
+        <div class="flip-card">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <div class="p-icon">🥤</div>
+              <div><h3>Lassi Emotions</h3><div class="p-stack">SVG · CSS3 Animations</div></div>
+              <div class="p-hint">Click for case study →</div>
+            </div>
+            <div class="flip-face flip-back">
+              An interactive SVG lassi glass responding to 60+ emotions across 10 spectrums with real-time particle systems (confetti, tears, hearts, stars). Includes a real-time emotion search engine and automatic animation simplification for low-power devices.<br><br>
+              <a href="https://s1dhu98.github.io/lassi_emotions/" target="_blank">View live →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALIGNMENT -->
+    <section class="panel" id="panel-align">
+      <h2 class="panel-title"><span class="bar"></span>Confido Alignment</h2>
+      <div class="align-grid">
+        <div class="align-card"><span class="a-icon">🔧</span><h4>Builder mindset</h4><p>I don't stop at "it works on my machine" — Mindflow, Enchanted Emotions, and Lassi Emotions are all live because I like finishing what I start.</p></div>
+        <div class="align-card"><span class="a-icon">🔍</span><h4>Detail-oriented</h4><p>The kind of person who adds keyboard navigation and ARIA labels nobody asked for, because I'd want them if I were the user.</p></div>
+        <div class="align-card"><span class="a-icon">🧩</span><h4>Problem solver</h4><p>I'll happily spend a weekend figuring out how to build a chime synthesizer from scratch instead of reaching for a library — I like knowing how things actually work.</p></div>
+        <div class="align-card"><span class="a-icon">🤝</span><h4>Collaborator</h4><p>Leading TARMO 5 taught me that good ideas mean nothing if the team isn't pulling together — so I spend as much time coordinating as coding.</p></div>
+        <div class="align-card"><span class="a-icon rocket">🚀</span><h4>Startup DNA</h4><p>I'm early in my career and genuinely excited about that — I want to own real problems, learn fast, and grow alongside a team that's still figuring things out too.</p></div>
+      </div>
+    </section>
+
+    <!-- WHY CONFIDO -->
+    <section class="panel" id="panel-why">
+      <h2 class="panel-title"><span class="bar"></span>Why Confido</h2>
+      <ul class="why-list">
+        <li>I want to help shape core integrations for an AI-first healthcare company — I don't have <span class="tt">FHIR<span class="tt-box">FHIR: a standard for exchanging electronic health records.</span></span> or <span class="tt">HL7<span class="tt-box">HL7: a set of standards for transferring clinical data between systems.</span></span> experience yet, but I learn fast and I'm ready to.</li>
+        <li>I'd value working directly with founders and senior leadership — the kind of tight feedback loop I already get leading TARMO 5's robotics team.</li>
+        <li>I want high ownership and high impact — every project on this resume is something I built and deployed myself, start to finish.</li>
+      </ul>
+      <div class="map-wrap" id="mapWrap"></div>
+    </section>
+
+    <footer class="rec-footer">
+      <span class="status-pill">Status: Ready to deploy in weeks, not months.</span>
+      <button class="close-btn" id="closeBtn">Fold record →</button>
+    </footer>
+  </div>
+</div>
+
+<!-- CLOSING -->
+<div id="closing">
+  <img class="fold-letter" alt="letter" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70'%3E%3Crect x='2' y='2' width='96' height='66' rx='4' fill='%23FBF7EF' stroke='%230B4F6C' stroke-width='2'/%3E%3Cpath d='M4 6 L50 40 L96 6' fill='none' stroke='%230B4F6C' stroke-width='2'/%3E%3Ccircle cx='50' cy='38' r='11' fill='%23FF6B54'/%3E%3Ctext x='50' y='41' font-size='6' font-family='monospace' fill='white' text-anchor='middle'%3ESEAL%3C/text%3E%3C/svg%3E" />
+  <h2>Confido Health — Building the AI workforce for healthcare.</h2>
+  <p>Ready to deploy in weeks, not months.</p>
+  <button class="reopen" id="reopenBtn">↺ Reopen the file</button>
+</div>
+
+<script>
+  const skills = [
+    "JavaScript","TypeScript","Python","HTML/CSS",
+    "React","Node.js","Express.js","Next.js",
+    "Tailwind CSS","Bootstrap","Git & GitHub","Firebase",
+    "Supabase","Google Cloud","MongoDB","SQL / NoSQL",
+    "Pandas / NumPy","Scikit-learn","DSA & OOP","UI/UX"
+  ];
+
+  function layoutHub(){
+    const wrap = document.getElementById('hubWrap');
+    const svg = document.getElementById('hubSvg');
+    if(!wrap) return;
+    wrap.querySelectorAll('.bubble').forEach(b=>b.remove());
+    svg.innerHTML = '';
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    const cx = w/2, cy = h/2;
+    const r = Math.min(w,h)/2 - 50;
+    skills.forEach((s,i)=>{
+      const angle = (i/skills.length) * Math.PI * 2 - Math.PI/2;
+      const x = cx + r*Math.cos(angle);
+      const y = cy + r*Math.sin(angle);
+      const bubble = document.createElement('div');
+      bubble.className='bubble';
+      bubble.textContent = s;
+      bubble.style.left = x+'px';
+      bubble.style.top = y+'px';
+      bubble.style.transform = 'translate(-50%,-50%)';
+      wrap.appendChild(bubble);
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',cx); line.setAttribute('y1',cy);
+      line.setAttribute('x2',x); line.setAttribute('y2',y);
+      svg.appendChild(line);
+    });
+  }
+
+  function layoutMap(){
+    const wrap = document.getElementById('mapWrap');
+    if(!wrap) return;
+    wrap.innerHTML = '';
+    const pts = [[50,50],[120,30],[190,70],[250,40],[300,90],[80,110],[220,110]];
+    pts.forEach((p,i)=>{
+      const d = document.createElement('div');
+      d.className='map-dot';
+      d.style.left = p[0]+'px';
+      d.style.top = p[1]+'px';
+      d.style.animationDelay = (i*0.25)+'s';
+      wrap.appendChild(d);
+    });
+  }
+
+  // Opening -> Dashboard
+  document.getElementById('letterFly').addEventListener('click', ()=>{
+    document.getElementById('opening').style.display='none';
+    const db = document.getElementById('dashboard');
+    db.classList.add('show');
+    setTimeout(()=>{ layoutHub(); layoutMap(); }, 50);
+  });
+
+  // Tabs
+  document.querySelectorAll('nav.tabs button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('section.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+      if(btn.dataset.tab==='skills') setTimeout(layoutHub, 50);
+      if(btn.dataset.tab==='why') setTimeout(layoutMap, 50);
+    });
+  });
+
+  // Flip cards
+  document.querySelectorAll('.flip-card').forEach(card=>{
+    card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+  });
+
+  // Easter egg
+  document.getElementById('eggTrigger').addEventListener('click', ()=>{
+    document.getElementById('eggBox').classList.toggle('show');
+  });
+
+  // Contrast
+  document.getElementById('contrastBtn').addEventListener('click', function(){
+    document.body.classList.toggle('hc');
+    this.classList.toggle('active');
+  });
+
+  // Audio narration via browser speech synthesis
+  let speaking = false;
+  document.getElementById('audioBtn').addEventListener('click', function(){
+    if(speaking){
+      window.speechSynthesis.cancel();
+      speaking = false;
+      this.textContent = '🔊 Narrate resume';
+      return;
+    }
+    const text = "Sehajdeep Kaur. Applying for Software Engineer at Confido Health. " +
+      "B tech student at Polaris School of Technology, class of 2029, with 97.6 percent in matriculation. " +
+      "Skilled in JavaScript, TypeScript, Python, React, Node dot j s, and MongoDB. " +
+      "Built and deployed Mindflow, an emotional support chatbot. Built Enchanted Emotions and Lassi Emotions, two accessible, animated SVG web experiences. " +
+      "Currently leading the TARMO 5 autonomous racing car team as robotics team lead. " +
+      "Selected as an HPAIR Asia Conference 2026 delegate, and won Best Delegate at the Pacific International Model United Nations. " +
+      "Ready to deploy in weeks, not months.";
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.98;
+    u.onend = ()=>{ speaking=false; document.getElementById('audioBtn').textContent='🔊 Narrate resume'; };
+    window.speechSynthesis.speak(u);
+    speaking = true;
+    this.textContent = '⏸ Stop narration';
+  });
+
+  // PDF download (uses browser print-to-PDF for a clean, real PDF)
+  document.getElementById('pdfBtn').addEventListener('click', ()=>{
+    window.print();
+  });
+
+  // Closing scene
+  document.getElementById('closeBtn').addEventListener('click', ()=>{
+    document.getElementById('closing').classList.add('show');
+  });
+  document.getElementById('reopenBtn').addEventListener('click', ()=>{
+    document.getElementById('closing').classList.remove('show');
+  });
+
+  window.addEventListener('resize', ()=>{
+    if(document.getElementById('panel-skills').classList.contains('active')) layoutHub();
+    if(document.getElementById('panel-why').classList.contains('active')) layoutMap();
+  });
+</script>
+</body>
+</html>
